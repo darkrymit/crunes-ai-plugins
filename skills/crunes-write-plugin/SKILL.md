@@ -1,6 +1,6 @@
 ---
 name: crunes-write-plugin
-description: Use when deciding between a local rune, template, or plugin, scaffolding a plugin with plugin create, authoring crunes.json or templates, handling script-plugin trust, or testing marketplace installs.
+description: Use when deciding between a local rune, template, or plugin, scaffolding a plugin with plugin create, authoring .crunes-package/manifest.json or templates, handling script-plugin trust, or testing marketplace installs.
 license: MIT
 compatibility: Requires crunes >= 0.15.0
 metadata:
