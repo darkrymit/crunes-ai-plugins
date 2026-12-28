@@ -1,0 +1,5 @@
+{
+  "name": "crunes-ai-plugins",
+  "version": "0.15.0",
+  "description": "AI coding-agent integration for crunes >= 0.15.0 — portable Agent Skills and lightweight SessionStart project-rune orientation."
+}

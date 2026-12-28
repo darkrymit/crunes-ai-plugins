@@ -1,6 +1,6 @@
 ---
 name: crunes-permissions
-description: Use when a rune hits a permission denial, when scoping allow/deny lists, when debugging shell.run with shell explain, or when managing global/rootless and plugin override blast radius.
+description: Use when a rune fails with exit 77 / PERMISSION_DENIED, when scoping allow/deny rules, debugging shell.run with shell explain, checking settings.lockPermissions, or overriding plugin grants (even when the printed allow command looks ready to run). Not for authoring rune logic (crunes-author) or general debugging (crunes-debug).
 license: MIT
 compatibility: Requires crunes >= 0.15.0
 metadata:
@@ -10,30 +10,61 @@ metadata:
 
 # Rune Permissions
 
-This skill says when to stop and what to weigh. The steps and rules come with the installed crunes. Assumes `crunes >= 0.15.0`, check with `crunes --version`.
+Treat every permission grant as a real security boundary, not a compiler warning to silence. The exact scope syntax and refusal diagnostics ship inside crunes (`crunes -p docs read reference/permissions`). Assumes `crunes >= 0.15.0` (`crunes --version`).
 
-## A rune was denied something
+## Flow
 
-```bash
-crunes -p docs read recipes/blocked
+```dot
+digraph permissions_flow {
+  rankdir=TB;
+  DIAGNOSE [label="DIAGNOSE\npermissions show & recipes/blocked"];
+  DECIDE [label="DECIDE\nshould rune have this?"];
+  LOCK_CHECK [label="LOCK CHECK\nlockPermissions active?"];
+  APPLY [label="APPLY\npermissions allow / deny"];
+  HAND_OVER [label="HAND OVER\nexact command to owner"];
+  VERIFY [label="VERIFY\nre-run & doctor"];
+
+  DIAGNOSE -> DECIDE [label="exact missing scope known"];
+  DECIDE -> HAND_OVER [label="broader than needed or sensitive"];
+  DECIDE -> LOCK_CHECK [label="narrow & justified"];
+  LOCK_CHECK -> HAND_OVER [label="locked by owner"];
+  LOCK_CHECK -> APPLY [label="unlocked & approved"];
+  APPLY -> VERIFY [label="grant written"];
+}
 ```
 
-It shows the latest refusals in this folder, the config files that count here, and how to allow just what is missing. The refusal itself prints the exact command.
+### DIAGNOSE
+Run `crunes -p permissions show <key>` to see effective `allow`/`deny` grants and layer origins, plus `crunes -p docs read recipes/blocked` for recent refusals in this folder. For `shell.run` refusals, run `crunes -p shell explain "<command>"` to see how crunes splits pipes, subshells, and redirects instead of guessing. Done when you know the exact denied capability and scope.
 
-## Which page
+### DECIDE
+**The command printed by a denial is an offer, not an order.** Check whether the rune genuinely needs that power or has a bug.
+- Never widen to `fs.read:**`, `fs.write:**`, or `shell.run:*` just to silence an error — that removes protection for every future run.
+- `fs.glob` matches the **exact pattern string** passed by the rune (`fs.glob:./**` does **not** permit `fs.glob('./**/*.js')`); read `crunes -p docs read fs.glob`.
+- Guard secrets with `deny` (e.g. `fs.write:.env*`, `fs.read:**/.env*`); `deny` always wins over every `allow`.
+Done when the narrowest justified rule is chosen.
 
-| You want to | Read |
+### LOCK CHECK & APPLY / HAND OVER
+If `settings.lockPermissions: true` (or `CRUNES_LOCK_PERMISSIONS=1`) is active, crunes blocks `crunes permissions allow|deny` so agents cannot self-escalate. **Never bypass a lock by hand-editing `.crunes/config.json`** — hand the exact `crunes permissions allow ...` command and its reason to the user.
+
+When unlocked and authorized:
+- Use `crunes -p permissions allow <key> '<grant>'` (add `--repl` for REPL blocks, `--remove` to revoke) and `crunes -p permissions deny <key> '<grant>'` so the CLI writes `allow+`/`deny+` safely without clobbering inherited plugin grants.
+- Target plugin runes by full key (`marketplace@plugin:rune`); a short key makes the config unreadable.
+- Keep `fs.write` and `shell.run` in project `.crunes/config.json` (or `.crunes/config.local.json`), never in global `~/.crunes/config.json` where grants apply to every folder on disk.
+
+### VERIFY
+Re-run the denied command and run `crunes -p doctor` to confirm no plain `allow` list accidentally shadowed a plugin's shipped grants.
+
+## Reference pointers
+
+| Need | Command |
 |---|---|
-| handle a refusal | `crunes -p docs read recipes/blocked` |
-| write a rule, or see what its parts mean | `crunes -p docs read reference/permissions` |
-| know what a function needs | `crunes -p docs read fs.glob http.fetch` |
-| see how crunes takes a shell command apart | `crunes -p shell explain "<command>"` |
-| know which config file wins | `crunes -p docs read 'reference/config#config-layers'` |
+| Inspect effective grants | `crunes -p permissions show [rune]` |
+| Recent refusals in this folder | `crunes -p docs read recipes/blocked` |
+| Scope grammar & `allow+`/`allow-` | `crunes -p docs read reference/permissions` |
+| Shell command parsing | `crunes -p shell explain "<command>"` |
+| Config layer precedence | `crunes -p docs read 'reference/config#config-layers'` |
 
-## Judgement
-
-- **The printed command is an offer, not an order.** Ask first whether this rune should have that power. When it is the user's project and the rule is wider than what was refused, ask them.
-- **Do not widen to make an error go away.** `fs.read:**` or `*` removes the protection for everything the rune will ever do, and `glob`, `read` and `write` stay different permissions anyway.
-- **A global permission counts in every folder.** Keep `fs.write` and `shell.run` in the project's config, or in `config.local.json` when only one person needs them.
-- **Guard secrets with `deny`**, such as `fs.write:.env*`. It wins over every `allow`.
-- **A rune of a plugin is written with its full name**, `marketplace@plugin:rune`. The short one makes the whole config unreadable.
+## Before saying done (DO-CONFIRM)
+- [ ] What exact narrow scope did `crunes -p permissions show <key>` confirm?
+- [ ] If overriding a plugin rune, did you use `marketplace@plugin:rune` + `allow+` (verified clean in `crunes -p doctor`)?
+- [ ] If `lockPermissions` or sensitive scope applied, did you hand the exact command to the user instead of editing JSON?

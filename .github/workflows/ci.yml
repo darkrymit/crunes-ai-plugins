@@ -13,20 +13,44 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - name: Validate manifests are parseable JSON
+          node-version: 24
+
+      - name: Validate JSON manifests and version parity
         run: |
-          node -e "JSON.parse(require('fs').readFileSync('.claude-plugin/plugin.json','utf8'))"
-          node -e "JSON.parse(require('fs').readFileSync('.claude-plugin/marketplace.json','utf8'))"
-      - name: Validate every skill has agentskills.io frontmatter
+          node -e "
+            const fs = require('fs');
+            const plugin = JSON.parse(fs.readFileSync('.claude-plugin/plugin.json', 'utf8'));
+            const market = JSON.parse(fs.readFileSync('.claude-plugin/marketplace.json', 'utf8'));
+            const gemini = JSON.parse(fs.readFileSync('gemini-extension.json', 'utf8'));
+            JSON.parse(fs.readFileSync('hooks/hooks.json', 'utf8'));
+            const expected = plugin.version;
+            if (market.plugins[0].version !== expected || gemini.version !== expected) {
+              throw new Error('Manifest version mismatch: ' + JSON.stringify({ plugin: expected, market: market.plugins[0].version, gemini: gemini.version }));
+            }
+            for (const dir of fs.readdirSync('skills')) {
+              const text = fs.readFileSync('skills/' + dir + '/SKILL.md', 'utf8');
+              const m = text.match(/version:\s*\"([^\"]+)\"/);
+              if (!m || m[1] !== expected) throw new Error('Skill version mismatch in skills/' + dir + '/SKILL.md: ' + (m && m[1]) + ' != ' + expected);
+            }
+          "
+
+      - name: Validate skills frontmatter, portability, and length budgets
         run: |
+          test "$(wc -l < skills/crunes/SKILL.md)" -le 120 || { echo "dispatch skill over 120 lines"; exit 1; }
           for f in skills/*/SKILL.md; do
             head -5 "$f" | grep -q '^name: ' || { echo "missing name: $f"; exit 1; }
             head -5 "$f" | grep -q '^description: ' || { echo "missing description: $f"; exit 1; }
+            ! grep -qE '\$\{CLAUDE_PLUGIN_ROOT\}|\$\$|docs intro' "$f" || { echo "disallowed host/stale token in $f"; exit 1; }
           done
-      - name: Enforce length budget
-        run: |
-          test "$(wc -l < skills/crunes/SKILL.md)" -le 120 || { echo "dispatch skill over 120 lines"; exit 1; }
           for f in skills/crunes-*/SKILL.md; do
             test "$(wc -l < "$f")" -le 200 || { echo "over 200 lines: $f"; exit 1; }
           done
+
+      - name: Validate subagents frontmatter and hook syntax
+        run: |
+          for f in agents/*.md; do
+            head -5 "$f" | grep -q '^name: ' || { echo "missing name: $f"; exit 1; }
+            head -5 "$f" | grep -q '^description: ' || { echo "missing description: $f"; exit 1; }
+            ! grep -qE '^(hooks|mcpServers|permissionMode):' "$f" || { echo "restricted plugin-subagent key in $f"; exit 1; }
+          done
+          node --check hooks/session-orient.mjs

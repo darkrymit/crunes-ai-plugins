@@ -6,86 +6,35 @@
 
 ## What This Repository Is
 
-`crunes-skills` ships agent skills for the [crunes CLI](https://github.com/darkrymit/crunes-cli). It contains markdown only — no hooks, no scripts, no runtime code. The skills under `skills/` install into Claude Code, Codex, and other agents via `npx skills`, and into Claude Code via the plugin marketplace manifests in `.claude-plugin/`.
+`crunes-ai-plugins` (local directory `crunes-skills/` until GitHub rename) ships the official AI coding-agent integration for [crunes](https://github.com/darkrymit/crunes-cli) (`>= 0.15.0`) in three layers:
 
-It replaces `crunes-aci`. The `UserPromptSubmit` hook and `$$key(args)` token injection that repo provided are discontinued and have no replacement here.
+1. **`skills/`** — Strictly portable, standalone [Agent Skills](https://agentskills.io) (`SKILL.md`) installable everywhere via `npx skills add`.
+2. **`agents/`** — Focused subagents (`crunes-rune-author`, `crunes-permission-auditor`, `crunes-rune-debugger`, `crunes-package-reviewer`) for plugin hosts that support subagents (Claude Code, Antigravity).
+3. **`hooks/`** — Lightweight zero-dependency lifecycle hooks (`SessionStart` orientation via `hooks/session-orient.mjs`) wired by `.claude-plugin/` and `gemini-extension.json`.
+
+It supersedes `crunes-aci`; `UserPromptSubmit` / `$$key(args)` prompt-token injection remains discontinued.
 
 ## Rules
 
-- **THIS IS AN INDEPENDENT GIT REPOSITORY** — `crunes-skills` is its own Git repository, separate from the monorepo root that may contain it as a subdirectory. **ALL git operations (commits, branches, worktrees, status, diffs) must be run directly inside `crunes-skills/`!**
+- **INDEPENDENT GIT REPOSITORY** — Run all git commands (`status`, `add`, `commit`, `diff`, `log`, `tag`) directly inside this repository, never from the parent monorepo root.
+- **POINTERS, NOT API DOCS** — Skills and subagents teach decision flows, judgment, blast radius, and DO-CONFIRM verification, while pointing all API signatures, flags, and config fields to `crunes -p docs`.
+- **PORTABLE `skills/` BOUNDARY** — Files under `skills/` must stay self-contained and agent-agnostic: zero `${CLAUDE_PLUGIN_ROOT}`, zero `$$` tokens, zero host tool names, zero cross-skill file links, so `npx skills add <repo> -s <skill>` works standalone. Host-specific wiring belongs only in `.claude-plugin/`, `gemini-extension.json`, `agents/`, and `hooks/`.
+- **SUBAGENT SECURITY BOUNDARY** — Plugin-bundled subagents under `agents/` must never declare restricted frontmatter keys (`hooks`, `mcpServers`, `permissionMode`).
+- **HOOKS NEVER BLOCK STARTUP** — Scripts under `hooks/` must have zero npm dependencies, honor short timeouts (`<= 3s`), and exit 0 silently when `.crunes/config.json` or `crunes` is missing.
+- **VERSION PARITY & LENGTH BUDGETS** — `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `gemini-extension.json`, and every `skills/*/SKILL.md` `metadata.version` must match. `skills/crunes/SKILL.md` <= 120 lines; every leaf `SKILL.md` <= 200 lines. Enforced by `.github/workflows/ci.yml`.
+- **PASSIVE POSTURE** — Help with crunes work when relevant; never suggest converting one-off shell commands into runes unprompted.
 
-- **POINTERS, NOT TEXT** — A skill says when it applies, what to weigh, and which page of `crunes docs` to read. Steps, samples, signatures, option tables and config fields belong in the page: `src/docs/knowledge/` of `crunes-cli`, or `docs/` of a plugin. A sentence stays in a skill only when it has to be known before any page is opened.
+## Drift Ritual (run on every `crunes-cli` release)
 
-- **EVERY COMMAND WORKS** — Each command a skill quotes runs against the supported version, and each reference in it opens. The first step of the drift ritual checks the references.
-
-- **LENGTH BUDGET IS ENFORCED** — `skills/crunes/SKILL.md` is at most 120 lines; every leaf `SKILL.md` is at most 200. Check with `wc -l skills/*/SKILL.md`. CI fails the build on violation. What does not fit belongs in a page of `crunes docs`.
-
-- **SKILLS ARE SELF-CONTAINED AND AGENT-AGNOSTIC** — No `${CLAUDE_PLUGIN_ROOT}`, no slash commands, no `$$` tokens, no host tool names, and no cross-skill file links, so that `npx skills add <repo> -s <skill>` works standalone.
-
-- **`agentskills.io` FRONTMATTER** — Every `SKILL.md` uses `agentskills.io` YAML frontmatter with `name:` and `description:` in the first 5 lines (required by CI and `npx skills`), plus `license`, `compatibility`, and `metadata` (`author`, `version`). The `description` is a trigger sentence naming when the skill applies.
-
-- **PASSIVE POSTURE** — Skills help with crunes work when asked. They never suggest converting a task into a rune unprompted.
-
-- **STATE THE CLI FLOOR** — Every skill states its assumed minimum CLI version (`>= 0.15.0`) in `compatibility` and once at the top with `crunes --version` as the check.
-
-## Coding Principles
-
-### Think Before Coding
-State assumptions explicitly before implementing. If multiple interpretations exist, present them — don't pick silently. If something is unclear, stop and ask; don't guess.
-
-### Simplicity First
-Minimum content that solves the problem. No sections, tables, or examples beyond what was asked. If a skill runs long, rewrite it shorter or move the depth into a page of `crunes docs`.
-
-### Surgical Changes
-Touch only what the request requires. Don't improve adjacent wording or formatting. Match existing style.
-
-## Drift Ritual
-
-Run this checklist on every crunes CLI release. It is the mechanism that keeps the skills honest:
-
-1. Check that every page the skills point to is there. This prints an error for each that is not:
-   ```bash
-   grep -rhoE "crunes -p docs read [^\`<|]+" skills | sort -u | sh > /dev/null
-   ```
-2. Read the changelog of the CLI against the judgement in the skills. What a page contradicts is a bug: fix the skill.
-3. If the minimum supported version moved, update `compatibility`, `metadata.version`, and the CLI floor line in each skill.
-4. Re-run the verification loop: execute every shell command quoted across all skills in a scratch project. A quoted command that errors is a bug.
-
-## Verification
-
-There is no test framework — the repository is markdown. Acceptance is empirical:
-
-1. From a scratch project, `npx skills add <path-to-this-repo>` installs cleanly, and the skill directories land in `.claude/skills/` and `.agents/skills/`.
-2. `npx skills add <path> -s crunes-permissions` alone produces a usable standalone skill and zero dangling links.
-3. Every shell command quoted in every skill executes without error against the supported CLI version.
+1. Verify every `crunes -p docs read ...` and `docs exports` reference across `skills/` and `agents/` resolves against the target `crunes` CLI.
+2. Review the CLI changelog against judgment rules and DOT flows in `skills/` and `agents/`.
+3. Verify `hooks/session-orient.mjs` runs cleanly both inside a `.crunes` project and outside one.
+4. Keep versions synchronized across `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `gemini-extension.json`, and `skills/*/SKILL.md`.
 
 ## Release Process
 
-Releases are semi-automated via the local `release` rune. Run these inside `crunes-skills/`:
-
-### View Current Release Context
-```bash
-crunes -p run release info
-```
-
-### Semi-Automated Version Bump
-Bumps the version in both `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`, then prepends formatted notes to `CHANGELOG.md`:
-```bash
-crunes -p run release bump patch \
-  -a "New skill covering X" \
-  -c "Updated permissions skill for the 0.9 scope grammar"
-```
-
-### Standard Bump (Changelog Pre-edited)
-If the release notes are already hand-written in `CHANGELOG.md` under the target version header:
-```bash
-crunes -p run release bump minor
-```
-
-### Git Staging & Tagging
-Commits the modified release files and sets the version tag:
-```bash
-crunes -p run release git
-```
-
-*Publish tags to origin manually once verified: `git push origin main --tags`.*
+Run inside this repository:
+- `crunes -p run release info`
+- `crunes -p run release bump patch|minor`
+- `crunes -p run release git`
+- Push tags manually after verification: `git push origin main --tags`
