@@ -9,7 +9,7 @@ export async function args(b) {
         .option('-a, --added <value>', 'Feature(s) added (repeatable option)')
         .option('-f, --fixed <value>', 'Bug(s) fixed (repeatable option)')
         .option('-c, --changed <value>', 'Improvement(s)/change(s) made (repeatable option)')
-        .option('-d, --date', 'Changelog release date override (YYYY-MM-DD, defaults to today)', '')
+        .option('-d, --date <date>', 'Changelog release date override (YYYY-MM-DD, defaults to today)', '')
     })
     .command('git', 'Automatically stage, commit, and tag the current version in Git')
 }
@@ -31,7 +31,20 @@ export async function run(args) {
 async function runInfo() {
   const pluginVersion = await json.readPath('.claude-plugin/plugin.json', '$.version', 'unknown')
   const marketplaceVersion = await json.readPath('.claude-plugin/marketplace.json', '$.plugins[0].version', 'unknown')
+  const geminiVersion = await json.readPath('gemini-extension.json', '$.version', 'unknown')
   const name = await json.readPath('.claude-plugin/plugin.json', '$.name', '')
+
+  const skillFiles = (await fs.glob('skills/**/SKILL.md')).sort()
+  const mismatchedSkills = []
+  for (const file of skillFiles) {
+    const text = await fs.read(file, { throw: false }) ?? ''
+    const match = text.match(/^\s*version:\s*"?([^"\r\n]+)"?/m)
+    const ver = match ? match[1].trim() : 'missing'
+    if (ver !== pluginVersion) mismatchedSkills.push(`${file} (${ver})`)
+  }
+  const skillsStatus = mismatchedSkills.length === 0
+    ? `${md.code(pluginVersion)} ✓ (${skillFiles.length} skills)`
+    : `⚠ out of sync: ${mismatchedSkills.join(', ')}`
 
   const { stdout: gitLog } = await shell.exec('git log --oneline -10 --no-decorate', { throw: false, trim: true })
   const { stdout: branch } = await shell.exec('git rev-parse --abbrev-ref HEAD', { throw: false, trim: true })
@@ -57,6 +70,8 @@ async function runInfo() {
         ['Plugin',             md.code(name)],
         ['Plugin Version',      md.code(pluginVersion)],
         ['Marketplace Version', marketplaceVersion === pluginVersion ? `${md.code(marketplaceVersion)} ✓` : `${md.code(marketplaceVersion)} ⚠ out of sync`],
+        ['Gemini Version',      geminiVersion === pluginVersion ? `${md.code(geminiVersion)} ✓` : `${md.code(geminiVersion)} ⚠ out of sync`],
+        ['Skills Version',      skillsStatus],
         ['Branch',              md.code(branch || '—')],
         ['Last tag',            md.code(lastTag || '—')],
         ['Unpushed',            unpushed ? `${unpushed} commit(s)` : '0 (in sync)'],
@@ -204,6 +219,22 @@ async function runBump(args) {
     console.log(`✓ Updated .claude-plugin/marketplace.json version to "${targetVersion}".`)
   }
 
+  const geminiJson = await json.read('gemini-extension.json')
+  geminiJson.version = targetVersion
+  await json.write('gemini-extension.json', geminiJson)
+  console.log(`✓ Updated gemini-extension.json version to "${targetVersion}".`)
+
+  const skillFiles = (await fs.glob('skills/**/SKILL.md')).sort()
+  for (const file of skillFiles) {
+    const text = await fs.read(file)
+    const updated = text.replace(/^(\s*version:\s*)"?[^"\r\n]+"?/m, `$1"${targetVersion}"`)
+    if (updated === text) {
+      throw new Error(`⚠ Could not update metadata.version in ${file}`)
+    }
+    await fs.write(file, updated)
+  }
+  console.log(`✓ Updated ${skillFiles.length} skills/*/SKILL.md files to "${targetVersion}".`)
+
   console.log('🎉 Successfully bumped version files and synced changelog!')
   return section.create('bump-status', {
     type: 'markdown',
@@ -220,6 +251,10 @@ async function runGit() {
   console.log('⚡ Staging release files in Git...')
   await shell.exec('git add .claude-plugin/plugin.json')
   await shell.exec('git add .claude-plugin/marketplace.json')
+  await shell.exec('git add gemini-extension.json')
+  for (const file of (await fs.glob('skills/**/SKILL.md')).sort()) {
+    await shell.exec(`git add ${file}`)
+  }
   await shell.exec('git add CHANGELOG.md')
 
   console.log(`⚡ Creating git commit "chore: release v${targetVersion}"...`)

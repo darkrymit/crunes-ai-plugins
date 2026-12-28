@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.15.0] - 2026-12-28
+
+### Added
+- **Multi-surface AI plugin (`crunes-ai-plugins`)**: Expanded from 4 standalone skills to 7 DOT-guided skills (`crunes`, `crunes-author`, `crunes-repl`, `crunes-debug`, `crunes-permissions`, `crunes-packages`, `crunes-docs-author`), 4 focused subagents (`agents/`), a zero-dependency `SessionStart` orientation hook (`hooks/session-orient.mjs`), and a Gemini CLI extension manifest (`gemini-extension.json`).
+- **CI parity checks**: Added version-parity validation across `.claude-plugin/{plugin,marketplace}.json`, `gemini-extension.json`, and all `skills/*/SKILL.md` frontmatter, plus line-budget and live CLI doc-link checks.
+
+### Changed
+- **0.15 CLI alignment**: Updated all skills, agents, and docs for `crunes permissions`, `crunes types`, `crunes docs exports`, `.crunes-package/` manifests, and `@lib/*` libraries.
+- **Release rune**: Extended `.crunes/runes/release.rune.js` to sync `gemini-extension.json` and `skills/*/SKILL.md` alongside Claude plugin manifests.
+
+---
+
 ## [0.12.0] - 2026-11-24
 
 ### Changed

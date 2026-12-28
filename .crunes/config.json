@@ -2,16 +2,21 @@
   "runes": {
     "release": {
       "name": "Release Automator",
-      "description": "Bump crunes-skills version, update the changelog, and tag Git releases automatically.",
+      "description": "Bump crunes-ai-plugins version, update the changelog, and tag Git releases automatically.",
       "run": {
         "command": ".crunes/runes/release.rune.js",
         "permissions": {
           "allow": [
             "fs.read:.claude-plugin/plugin.json",
             "fs.read:.claude-plugin/marketplace.json",
+            "fs.read:gemini-extension.json",
+            "fs.glob:skills/**/SKILL.md",
+            "fs.read:skills/**/SKILL.md",
             "fs.read:CHANGELOG.md",
             "fs.write:.claude-plugin/plugin.json",
             "fs.write:.claude-plugin/marketplace.json",
+            "fs.write:gemini-extension.json",
+            "fs.write:skills/**/SKILL.md",
             "fs.write:CHANGELOG.md",
             "shell.run:git log *",
             "shell.run:git rev-parse *",
@@ -19,6 +24,8 @@
             "shell.run:git rev-list *",
             "shell.run:git add .claude-plugin/plugin.json",
             "shell.run:git add .claude-plugin/marketplace.json",
+            "shell.run:git add gemini-extension.json",
+            "shell.run:git add skills/*/SKILL.md",
             "shell.run:git add CHANGELOG.md",
             "shell.run:git commit *",
             "shell.run:git tag *"
