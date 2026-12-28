@@ -10,7 +10,7 @@
 
 1. **`skills/`** — Strictly portable, standalone [Agent Skills](https://agentskills.io) (`SKILL.md`) installable everywhere via `npx skills add`.
 2. **`agents/`** — Focused subagents (`crunes-rune-author`, `crunes-permission-auditor`, `crunes-rune-debugger`, `crunes-package-reviewer`) for plugin hosts that support subagents (Claude Code, Antigravity).
-3. **`hooks/`** — Lightweight zero-dependency lifecycle hooks (`SessionStart` orientation via `hooks/session-orient.mjs`) wired by `.claude-plugin/` and `gemini-extension.json`.
+3. **`hooks/`** — Lightweight zero-dependency lifecycle hooks (`SessionStart` orientation via `hooks/session-orient.mjs`) wired by `.claude-plugin/` (`hooks/hooks.json`).
 
 It supersedes `crunes-aci`; `UserPromptSubmit` / `$$key(args)` prompt-token injection remains discontinued.
 

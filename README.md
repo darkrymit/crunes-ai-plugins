@@ -26,7 +26,7 @@ npx skills add darkrymit/crunes-ai-plugins -s crunes-permissions
 /plugin install crunes-ai-plugins
 ```
 
-### Gemini CLI Extension (skills + `SessionStart` hook)
+### Gemini CLI Extension (skills)
 ```bash
 gemini extensions install https://github.com/darkrymit/crunes-ai-plugins
 ```
@@ -47,7 +47,7 @@ Every skill is standalone, agent-agnostic, DOT-guided, and pointer-only — API 
 | `crunes-docs-author` | Authoring shipped `docs/` OKF + Mustache knowledge bundles (`kb_template: mustache`) inside plugins or libraries |
 
 ### Layer 2: Focused Subagents (`agents/`)
-Offload heavy crunes workflows from the main agent context (Claude Code & Antigravity):
+Offload heavy crunes workflows from the main agent context (Claude Code plugin):
 - **`crunes-rune-author`** — Scaffolds, implements, syncs `crunes types`, tests (`setupCrunesTest`), and verifies `docs rune` / `--help` / `--time`.
 - **`crunes-permission-auditor`** — Read-only security audit of `.crunes/config.json`, plugin grants, `shell explain`, secret `deny` rules, and `lockPermissions`.
 - **`crunes-rune-debugger`** — Read-only root-cause diagnosis via `history list --failed`, `history show`, `doctor`, `docs rune`, and `permissions show`.

@@ -38,13 +38,16 @@ Done when each piece of content sits on the right surface.
 
 ### LAYOUT
 Read `crunes -p docs read reference/knowledge-pages` for exact front matter and folder rules:
-- Place `docs/index.md` with `kb_version` in front matter so crunes discovers the bundle automatically.
+- Place `docs/index.md` with `kb: <name>` and `kb_version` in front matter so crunes discovers the bundle automatically.
 - Give every page front matter (`type`, `title`, `description`, optional `tags`) and repeat each page's `description` byte-for-byte in its folder's `index.md` bullet.
 - Keep one question per page; prefer short prose over walls of flags.
 Done when every page is indexed and links resolve cleanly.
 
 ### TEMPLATE
-Add `kb_template: mustache` to a page's front matter only when it benefits from live project context (e.g. hiding commands turned off in this project, or showing active config paths). Remember that `crunes docs` is **strict** on missing placeholders: an unknown `{{name}}` fails that page with exit 1 so typos are caught immediately rather than rendering blank prose. Done when every placeholder resolves cleanly.
+Add `kb_template: mustache` to a page's front matter only when it benefits from live project context (e.g. `{{#rune.kb.vars.roots}}...{{/rune.kb.vars.roots}}` to show active config or hide disabled commands). Remember two traps:
+- `crunes docs` is **strict** on missing placeholders: an unknown `{{name}}` fails that page with exit 1 so typos are caught immediately rather than rendering blank prose.
+- `crunes run kb read` prints raw Mustache tags from project files; only `crunes docs read` expands crunes runtime values.
+Done when every placeholder resolves cleanly.
 
 ### VERIFY
 Test the package's docs through the real CLI (`crunes -p docs list`, `crunes -p docs read <package>/<page>`, `crunes -p docs search <words>`). If the repo also runs the `kb` plugin, run `crunes -p run kb broken --all` and `kb dead --all` to confirm zero broken links or orphan pages.
@@ -58,6 +61,6 @@ Test the package's docs through the real CLI (`crunes -p docs list`, `crunes -p 
 | Package manifest & local install testing | skill **`crunes-packages`** |
 
 ## Before saying done (DO-CONFIRM)
-- [ ] Does `crunes -p docs list` show the package's bundle and `crunes -p docs read <ref>` render with exit 0?
-- [ ] Does every page's `index.md` bullet match its front matter `description` byte-for-byte?
-- [ ] Are zero CLI flag tables duplicated from `args()`?
+- [ ] What rendered output and exit code did `crunes -p docs read <package>/<page>` return?
+- [ ] Which `index.md` bullets did you check to confirm byte-for-byte `description` parity?
+- [ ] What did `crunes -p run kb broken --all` and `kb dead --all` report (if `kb` is enabled)?

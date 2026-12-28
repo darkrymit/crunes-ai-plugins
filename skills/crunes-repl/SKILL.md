@@ -32,15 +32,15 @@ digraph repl_and_jobs {
 ```
 
 ### MODE
-- Use a **REPL rune** (`crunes repl <key>`) when state (DB connection, session cursor, workspace selection) should stay alive across turns in one V8 isolate.
+- Use a **REPL rune** (`crunes repl <key>`) when state (DB connection, session cursor, active target) should stay alive across turns in one V8 isolate.
 - Use a **background job** (`shell.job.start`, `crunes job list|kill|clear`) when a long-running external process (dev server, watcher, timer) must outlive a single `crunes run` invocation.
 Read `crunes -p docs read recipes/choose` when unsure. Done when the lifecycle model is chosen.
 
 ### SCHEMA & LIFECYCLE
 `argsRepl()` is completely independent from `args()` — it never falls back to `args()`.
-- Open connections and initialize module-level session state in `repl(args)` (returns the initial prompt string).
-- Declare slash commands (`/tables`, `/use`, etc.) in `commandsRepl(b)` using only root `.command()` calls; matched commands arrive in `inputRepl(event, signal)` as `{ type: 'command', args }`.
-- Handle all 4 `InputEvent` types (`line`, `command`, `interrupt`, `eof`), emit progress via `section.emit(...)`, and return `{ type: 'prompt', value }` or `{ type: 'done', message }`.
+- Open connections and initialize module-level session state in `repl(args)` (returns the initial prompt string or `void`).
+- Declare slash commands (`/tables`, `/use`, etc.) in `commandsRepl(b)` using only root `.command()` calls; matched commands arrive in `inputRepl(input)` as `{ type: 'command', args }`.
+- `inputRepl(input)` takes **one** `InputEvent` parameter (`line`, `command`, `interrupt`, `eof`), emits progress via `section.emit(...)`, and returns `undefined` (keep prompt), a `string` (new prompt), `{ type: 'prompt', value }`, or `{ type: 'done', message }`.
 - Always implement `disposeRepl()` to close connections/servers — it runs on normal exit, `/exit`, `Ctrl+D`, or signal even if `eof` never reached `inputRepl`.
 Done when init, per-turn handling, slash commands, and teardown are wired.
 
@@ -48,18 +48,22 @@ Done when init, per-turn handling, slash commands, and teardown are wired.
 `repl` requires its own `"repl"` block in `.crunes/config.json` (or `.crunes-package/manifest.json`) with its own `permissions` — it **never** inherits `run.permissions`. Grant REPL-scoped permissions with `crunes -p permissions allow --repl <key> '<grant>'`. Done when REPL grants are scoped minimally.
 
 ### TEST
-Drive REPL runes non-interactively and deterministically with `crunes -p repl --format jsonl <key>` (feed JSONL or newline inputs on stdin and inspect structured events). For daemon jobs, verify `crunes -p job list` shows the running job and `crunes -p job kill <id>` / `crunes -p job clear` cleans it up cleanly.
+Drive REPL runes non-interactively via `crunes -p repl --format jsonl <key>` using **strict JSONL lines** on stdin (plain newline text is rejected with `INVALID_INPUT` in JSONL mode; plain newline stdin only works with `--format text`):
+```bash
+printf '{"type":"line","text":"SELECT 1"}\n{"type":"eof","text":""}\n' | crunes -p repl --format jsonl <key>
+```
+For daemon jobs, verify `crunes -p job list` shows the running job and `crunes -p job kill <id>` / `crunes -p job clear` leaves zero orphans.
 
 ## Reference pointers
 
 | Need | Command |
 |---|---|
-| Full REPL lifecycle overview | `crunes -p docs exports repl` |
+| Full REPL lifecycle & JSONL protocol | `crunes -p docs exports repl` |
 | REPL schema, slash commands, input & completion | `crunes -p docs exports args-repl commands-repl input-repl complete-input-repl` |
 | Welcome banner export | `crunes -p docs exports banner-repl` |
 | Background jobs & servers in `@utils` | `crunes -p docs utils shell`, `crunes -p docs utils http`, `crunes -p docs utils ws` |
 
 ## Before saying done (DO-CONFIRM)
-- [ ] Does the rune have its own `repl` config/manifest block and `disposeRepl()` cleanup?
-- [ ] Did a non-interactive `crunes -p repl --format jsonl <key>` run exercise init, a slash command, and clean exit?
-- [ ] For background jobs, did `crunes -p job list` and `crunes -p job kill` leave zero orphan processes?
+- [ ] Which `repl` config/manifest block and `disposeRepl()` teardown lines did you verify?
+- [ ] What JSONL events did `crunes -p repl --format jsonl <key>` emit on init, a slash command, and `{"type":"eof","text":""}`?
+- [ ] For background jobs, what did `crunes -p job list` show before and after `crunes -p job kill <id>`?
