@@ -44,7 +44,7 @@ Every skill is standalone, agent-agnostic, DOT-guided, and pointer-only — API 
 | `crunes-debug` | Diagnosing failing, hanging, or slow runes via `history list --failed`, `history show`, `doctor`, `docs rune`, and exit codes (`1`/`2`/`77`/`124`) |
 | `crunes-permissions` | Triaging exit 77 denials, scoping minimal grants via `crunes permissions`, handling `settings.lockPermissions`, debugging `shell explain` |
 | `crunes-packages` | Packaging plugins, `@lib/*` libraries (sandbox + `native/` trust boundary + `.d.ts`), templates, and `.crunes-package/{manifest,marketplace}.json` |
-| `crunes-docs-author` | Authoring shipped `docs/` OKF + Mustache knowledge bundles (`kb_template: mustache`) inside plugins or libraries |
+| `crunes-docs-author` | Authoring shipped `docs/` OKF + Mustache knowledge bundles (`knowledge_base_template: mustache`) inside plugins or libraries |
 
 ### Layer 2: Focused Subagents (`agents/`)
 Offload heavy crunes workflows from the main agent context (Claude Code plugin):
