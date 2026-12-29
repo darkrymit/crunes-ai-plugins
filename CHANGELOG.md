@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.15.1] - 2026-12-29
+
+### Changed
+- **Knowledge bases are written in full**: `crunes-docs-author` and the package reviewer use `knowledge_base`, `knowledge_base_template` and the plugin `knowledge-base`, as crunes 0.15.1 does.
+
 ## [0.15.0] - 2026-12-28
 
 ### Added

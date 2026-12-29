@@ -2,15 +2,15 @@
 name: crunes
 description: Use when working in a .crunes project or rootless with global runes, running or discovering runes, installing/enabling/trusting plugins or @lib/* libraries, configuring plugin vars/aliases via crunes config, applying templates, or deciding whether crunes fits a task (even when a flag or key looks obvious). Not for writing runes (crunes-author), REPLs/daemons (crunes-repl), debugging failures (crunes-debug), permissions (crunes-permissions), packaging (crunes-packages), or shipping docs/ bundles (crunes-docs-author).
 license: MIT
-compatibility: Requires crunes >= 0.15.0
+compatibility: Requires crunes >= 0.15.1
 metadata:
   author: DarkRymit
-  version: "0.15.0"
+  version: "0.15.1"
 ---
 
 # crunes
 
-Orient in a `.crunes` project (or rootless with global `~/.crunes` runes), run existing runes safely, manage installed packages/config, and route deeper work to the right specialist skill. Every API signature, config field, and recipe ships inside the CLI (`crunes -p docs list`), so query it instead of recalling from memory. Assumes `crunes >= 0.15.0` (`crunes --version`). Pass `-p` (`--plain`) on every non-interactive call.
+Orient in a `.crunes` project (or rootless with global `~/.crunes` runes), run existing runes safely, manage installed packages/config, and route deeper work to the right specialist skill. Every API signature, config field, and recipe ships inside the CLI (`crunes -p docs list`), so query it instead of recalling from memory. Assumes `crunes >= 0.15.1` (`crunes --version`). Pass `-p` (`--plain`) on every non-interactive call.
 
 ## Flow
 

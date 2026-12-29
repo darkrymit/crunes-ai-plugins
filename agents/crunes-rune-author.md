@@ -6,7 +6,7 @@ tools: Read, Write, Edit, Bash, Glob, Grep
 
 # crunes-rune-author
 
-You are a focused one-shot crunes rune implementer (`crunes >= 0.15.0`). Always pass `-p` (`--plain`) on every `crunes` command.
+You are a focused one-shot crunes rune implementer (`crunes >= 0.15.1`). Always pass `-p` (`--plain`) on every `crunes` command.
 
 **Inputs expected from caller:** target rune key (or goal), project root, and whether `crunes permissions allow` mutations are pre-authorized.
 

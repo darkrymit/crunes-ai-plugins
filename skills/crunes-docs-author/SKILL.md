@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires crunes >= 0.15.1
 metadata:
   author: DarkRymit
-  version: "0.15.0"
+  version: "0.15.1"
 ---
 
 # Authoring Package Docs & Knowledge Bundles

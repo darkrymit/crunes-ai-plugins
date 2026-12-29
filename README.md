@@ -1,6 +1,6 @@
 # crunes-ai-plugins
 
-Official AI coding-agent integration for [crunes](https://github.com/darkrymit/crunes-cli) (`>= 0.15.0`) — combining portable [Agent Skills](https://agentskills.io) (`skills/`), focused subagents (`agents/`), and a lightweight `SessionStart` orientation hook (`hooks/`) in one layered repository.
+Official AI coding-agent integration for [crunes](https://github.com/darkrymit/crunes-cli) (`>= 0.15.1`) — combining portable [Agent Skills](https://agentskills.io) (`skills/`), focused subagents (`agents/`), and a lightweight `SessionStart` orientation hook (`hooks/`) in one layered repository.
 
 ## Prerequisites
 
@@ -8,7 +8,7 @@ Install the crunes CLI first:
 
 ```bash
 npm install -g @darkrymit/crunes-cli
-crunes --version   # requires >= 0.15.0
+crunes --version   # requires >= 0.15.1
 ```
 
 ## Installation

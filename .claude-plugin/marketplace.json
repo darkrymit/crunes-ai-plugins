@@ -7,8 +7,8 @@
   "plugins": [
     {
       "name": "crunes-ai-plugins",
-      "description": "AI coding-agent integration for crunes >= 0.15.0 — portable Agent Skills, focused subagents, and lightweight SessionStart orientation.",
-      "version": "0.15.0",
+      "description": "AI coding-agent integration for crunes >= 0.15.1 — portable Agent Skills, focused subagents, and lightweight SessionStart orientation.",
+      "version": "0.15.1",
       "author": {
         "name": "DarkRymit"
       },

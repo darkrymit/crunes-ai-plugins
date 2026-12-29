@@ -2,15 +2,15 @@
 name: crunes-debug
 description: Use when a crunes rune fails, hangs, times out (exit 124), rejects arguments (exit 2), fails to resolve a plugin/project rune, or behaves unexpectedly — before editing code or guessing causes. Not for scoping permission grants (crunes-permissions) or authoring new runes (crunes-author).
 license: MIT
-compatibility: Requires crunes >= 0.15.0
+compatibility: Requires crunes >= 0.15.1
 metadata:
   author: DarkRymit
-  version: "0.15.0"
+  version: "0.15.1"
 ---
 
 # Debugging Runes
 
-Diagnose failing, hanging, or slow runes from recorded execution evidence before changing code. Assumes `crunes >= 0.15.0` (`crunes --version`). Always pass `-p` on every `crunes` call.
+Diagnose failing, hanging, or slow runes from recorded execution evidence before changing code. Assumes `crunes >= 0.15.1` (`crunes --version`). Always pass `-p` on every `crunes` call.
 
 ## Flow
 

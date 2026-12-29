@@ -2,15 +2,15 @@
 name: crunes-permissions
 description: Use when a rune fails with exit 77 / PERMISSION_DENIED, when scoping allow/deny rules, debugging shell.run with shell explain, checking settings.lockPermissions, or overriding plugin grants (even when the printed allow command looks ready to run). Not for authoring rune logic (crunes-author) or general debugging (crunes-debug).
 license: MIT
-compatibility: Requires crunes >= 0.15.0
+compatibility: Requires crunes >= 0.15.1
 metadata:
   author: DarkRymit
-  version: "0.15.0"
+  version: "0.15.1"
 ---
 
 # Rune Permissions
 
-Treat every permission grant as a real security boundary, not a compiler warning to silence. The exact scope syntax and refusal diagnostics ship inside crunes (`crunes -p docs read reference/permissions`). Assumes `crunes >= 0.15.0` (`crunes --version`).
+Treat every permission grant as a real security boundary, not a compiler warning to silence. The exact scope syntax and refusal diagnostics ship inside crunes (`crunes -p docs read reference/permissions`). Assumes `crunes >= 0.15.1` (`crunes --version`).
 
 ## Flow
 

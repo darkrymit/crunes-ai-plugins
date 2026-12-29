@@ -2,15 +2,15 @@
 name: crunes-repl
 description: Use when building or driving interactive crunes REPL runes (argsRepl, repl, bannerRepl, commandsRepl, inputRepl, completeInputRepl, disposeRepl, --format jsonl) or managing background daemon jobs (shell.job, crunes job, http.server/ws.server). Not for one-shot runes (crunes-author) or debugging failures (crunes-debug).
 license: MIT
-compatibility: Requires crunes >= 0.15.0
+compatibility: Requires crunes >= 0.15.1
 metadata:
   author: DarkRymit
-  version: "0.15.0"
+  version: "0.15.1"
 ---
 
 # Interactive REPLs & Background Jobs
 
-Design stateful interactive sessions and long-running background jobs cleanly without leaking connections, processes, or permissions. Exact export signatures live in `crunes -p docs exports`. Assumes `crunes >= 0.15.0` (`crunes --version`).
+Design stateful interactive sessions and long-running background jobs cleanly without leaking connections, processes, or permissions. Exact export signatures live in `crunes -p docs exports`. Assumes `crunes >= 0.15.1` (`crunes --version`).
 
 ## Flow
 

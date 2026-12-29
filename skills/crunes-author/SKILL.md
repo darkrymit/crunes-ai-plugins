@@ -2,15 +2,15 @@
 name: crunes-author
 description: Use when creating, editing, registering (crunes add), refactoring, or testing a one-shot crunes rune (isolate .rune.js or native script), creating project templates, designing args/commands/sections, syncing editor types, or wiring setupCrunesTest (even for a small edit). Not for interactive REPLs or background daemons (crunes-repl), debugging failures (crunes-debug), permissions (crunes-permissions), or packaging plugins/libraries (crunes-packages).
 license: MIT
-compatibility: Requires crunes >= 0.15.0
+compatibility: Requires crunes >= 0.15.1
 metadata:
   author: DarkRymit
-  version: "0.15.0"
+  version: "0.15.1"
 ---
 
 # Authoring Runes
 
-Build small, sandboxed, agent-friendly one-shot runes whose help, types, and tests match runtime behavior. All API signatures and recipes live inside the installed CLI (`crunes -p docs`). Assumes `crunes >= 0.15.0` (`crunes --version`).
+Build small, sandboxed, agent-friendly one-shot runes whose help, types, and tests match runtime behavior. All API signatures and recipes live inside the installed CLI (`crunes -p docs`). Assumes `crunes >= 0.15.1` (`crunes --version`).
 
 ## Flow
 

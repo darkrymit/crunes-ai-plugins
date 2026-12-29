@@ -2,15 +2,15 @@
 name: crunes-packages
 description: Use when packaging or distributing crunes plugins, @lib/* libraries (sandbox + native/ half + .d.ts types), reusable templates, or .crunes-package/{manifest,marketplace}.json catalogs, or when testing local marketplace installs and native trust. Not for writing individual rune code (crunes-author) or authoring docs/ bundles (crunes-docs-author).
 license: MIT
-compatibility: Requires crunes >= 0.15.0
+compatibility: Requires crunes >= 0.15.1
 metadata:
   author: DarkRymit
-  version: "0.15.0"
+  version: "0.15.1"
 ---
 
 # Packaging Plugins, Libraries, Templates & Marketplaces
 
-Package reusable runes, shared `@lib/*` libraries, and templates cleanly so users can audit grants and trust native code at install time. Manifest schemas and recipes ship inside crunes (`crunes -p docs`). Assumes `crunes >= 0.15.0` (`crunes --version`).
+Package reusable runes, shared `@lib/*` libraries, and templates cleanly so users can audit grants and trust native code at install time. Manifest schemas and recipes ship inside crunes (`crunes -p docs`). Assumes `crunes >= 0.15.1` (`crunes --version`).
 
 ## Flow
 
