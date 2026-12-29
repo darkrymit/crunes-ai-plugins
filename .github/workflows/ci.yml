@@ -34,6 +34,24 @@ jobs:
             }
           "
 
+      - name: Read every skill and agent header as YAML
+        run: |
+          npm install --prefix "$RUNNER_TEMP" --no-save --no-audit --no-fund yaml@2
+          NODE_PATH="$RUNNER_TEMP/node_modules" node -e "
+            const fs = require('fs');
+            const { parse } = require('yaml');
+            const files = [...fs.readdirSync('skills').map(d => 'skills/' + d + '/SKILL.md'), ...fs.readdirSync('agents').filter(f => f.endsWith('.md')).map(f => 'agents/' + f)];
+            let bad = 0;
+            for (const file of files) {
+              try {
+                const head = parse(fs.readFileSync(file, 'utf8').split(/^---\s*$/m)[1]);
+                if (typeof head.name !== 'string' || typeof head.description !== 'string') throw new Error('name and description have to be text');
+              } catch (err) { bad++; console.error(file + ': ' + err.message); }
+            }
+            console.log(files.length + ' headers read, ' + bad + ' wrong');
+            process.exit(bad ? 1 : 0);
+          "
+
       - name: Validate skills frontmatter, portability, and length budgets
         run: |
           test "$(wc -l < skills/crunes/SKILL.md)" -le 120 || { echo "dispatch skill over 120 lines"; exit 1; }

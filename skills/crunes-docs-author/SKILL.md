@@ -1,6 +1,6 @@
 ---
 name: crunes-docs-author
-description: Use when writing or updating shipped docs/ knowledge bundles inside a crunes plugin or library, adding Mustache project-aware templates (kb_template: mustache), or deciding what belongs in args() help vs docs/ vs a project's kb bundle. Not for reading docs (crunes) or writing rune code (crunes-author).
+description: "Use when writing or updating shipped docs/ knowledge bundles inside a crunes plugin or library, adding Mustache project-aware templates (kb_template: mustache), or deciding what belongs in args() help vs docs/ vs a project's kb bundle. Not for reading docs (crunes) or writing rune code (crunes-author)."
 license: MIT
 compatibility: Requires crunes >= 0.15.0
 metadata:
