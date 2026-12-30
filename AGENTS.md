@@ -6,7 +6,7 @@
 
 ## What This Repository Is
 
-`crunes-ai-plugins` (local directory `crunes-skills/` until GitHub rename) ships the official AI coding-agent integration for [crunes](https://github.com/darkrymit/crunes-cli) (`>= 0.15.1`) in three layers:
+`crunes-ai-plugins` ships the official AI coding-agent integration for [crunes](https://github.com/darkrymit/crunes-cli) (`>= 0.15.1`) in three layers:
 
 1. **`skills/`** — Strictly portable, standalone [Agent Skills](https://agentskills.io) (`SKILL.md`) installable everywhere via `npx skills add`.
 2. **`agents/`** — Focused subagents (`crunes-rune-author`, `crunes-permission-auditor`, `crunes-rune-debugger`, `crunes-package-reviewer`) for plugin hosts that support subagents (Claude Code, Antigravity).

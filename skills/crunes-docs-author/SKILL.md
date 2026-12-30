@@ -46,11 +46,11 @@ Done when every page is indexed and links resolve cleanly.
 ### TEMPLATE
 Add `knowledge_base_template: mustache` to a page's front matter only when it benefits from live project context (e.g. `{{#rune.knowledge-base.vars.roots}}...{{/rune.knowledge-base.vars.roots}}` to show active config or hide disabled commands). Remember two traps:
 - `crunes docs` is **strict** on missing placeholders: an unknown `{{name}}` fails that page with exit 1 so typos are caught immediately rather than rendering blank prose.
-- `crunes run knowledge-base read` prints raw Mustache tags from project files; only `crunes docs read` expands crunes runtime values.
+- `crunes run knowledge-base page read` prints raw Mustache tags from project files; only `crunes docs read` expands crunes runtime values.
 Done when every placeholder resolves cleanly.
 
 ### VERIFY
-Test the package's docs through the real CLI (`crunes -p docs list`, `crunes -p docs read <package>/<page>`, `crunes -p docs search <words>`). If the repo also runs the `knowledge-base` plugin, run `crunes -p run knowledge-base broken --all` and `knowledge-base dead --all` to confirm zero broken links or orphan pages.
+Test the package's docs through the real CLI (`crunes -p docs list`, `crunes -p docs read <package>/<page>`, `crunes -p docs search <words>`). If the repo also runs the `knowledge-base` plugin, run `crunes -p run knowledge-base page broken --all` and `knowledge-base page dead --all` to confirm zero broken links or orphan pages.
 
 ## Reference pointers
 
@@ -64,4 +64,4 @@ Test the package's docs through the real CLI (`crunes -p docs list`, `crunes -p 
 ## Before saying done (DO-CONFIRM)
 - [ ] What rendered output and exit code did `crunes -p docs read <package>/<page>` return?
 - [ ] Which `index.md` bullets did you check to confirm byte-for-byte `description` parity?
-- [ ] What did `crunes -p run knowledge-base broken --all` and `knowledge-base dead --all` report (if `knowledge-base` is enabled)?
+- [ ] What did `crunes -p run knowledge-base page broken --all` and `knowledge-base page dead --all` report (if `knowledge-base` is enabled)?
